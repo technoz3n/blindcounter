@@ -20,6 +20,9 @@ Bun.serve({
     async fetch(request: Request) {
         const url = new URL(request.url);
 
+        if (url.pathname.startsWith('/robots.txt'))
+            return new Response('User-agent: *\nDisallow: /', { headers: { 'Content-Type': 'text/plain' } });
+
         if (url.pathname === '/api/isProtected')
             return new Response(JSON.stringify({ protected: IS_PROTECTED }), { headers: { 'Content-Type': 'application/json' } });
 
