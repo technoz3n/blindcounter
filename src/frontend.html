@@ -1,330 +1,315 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
     <head>
-        <meta charset="UTF-8">
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link
+            href="https://cdn.jsdelivr.net/npm/sf-font@1.0.0/stylesheet.min.css"
+            rel="stylesheet"
+        />
         <title>blindcounter</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
         <style>
+            :root {
+                color-scheme: light dark;
+                --glass: 0.72;
+                --text: light-dark(#1d1d1f, #f5f5f7);
+                --dim: light-dark(#5c5c61, #b4b4ba);
+                --surface: light-dark(246 246 248, 38 38 42);
+                --fill: light-dark(rgb(0 0 0/0.07), rgb(255 255 255/0.11));
+                --edge: light-dark(rgb(0 0 0/0.16), rgb(255 255 255/0.18));
+                --accent: light-dark(#0088ff, #0091ff);
+            }
             * {
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
+                box-sizing: border-box;
             }
-
             body {
-                color: #f5f5f7;
-                min-height: 100vh;
                 margin: 0;
-                display: flex;
-                justify-content: center;
-                align-items: center;
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+                font:
+                    13px/1.35 -apple-system,
+                    BlinkMacSystemFont,
+                    "SF Pro Display",
+                    system-ui,
+                    sans-serif;
+                -webkit-font-smoothing: antialiased;
+                color: var(--text);
+                background: url(https://512pixels.net/wp-content/uploads/2025/07/26-Tahoe-Day.jpg)
+                    center/cover fixed #4a78a8;
             }
-
-            .background {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                z-index: -1;
-                filter: brightness(0.9);
-            }
-
-            .window {
-                border-radius: 12px;
-                backdrop-filter: blur(10px);
-                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.06);
-                width: 100%;
-                max-width: 420px;
-                overflow: hidden;
-            }
-
-            .window-header {
-                padding: 12px 16px;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                min-height: 28px;
-            }
-
-            .traffic-lights {
-                display: flex;
-                gap: 8px;
-            }
-
-            .traffic-light {
-                width: 12px;
-                height: 12px;
-                border-radius: 50%;
+            button {
                 cursor: pointer;
             }
-
-            .traffic-light.red {
-                background: #ed6158;
+            button,
+            input {
+                font: inherit;
+                color: inherit;
             }
-
-            .traffic-light.yellow {
-                background: #fcc02e;
+            .btn {
+                height: 28px;
+                padding: 0 14px;
+                border: 0.5px solid var(--edge);
+                border-radius: 999px;
+                background: var(--fill);
+                font-weight: 500;
             }
-
-            .traffic-light.green {
-                background: #5fc038;
+            .btn:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
             }
-
-            .window-content {
-                padding: 0 24px;
+            .btn:active:not(:disabled) {
+                filter: brightness(0.88);
             }
-
+            .primary {
+                background: var(--accent);
+                color: #fff;
+                box-shadow: inset 0 1px 0 rgb(255 255 255/0.3);
+            }
+            .btn:focus-visible,
+            .lights button:focus-visible,
+            input:focus-visible {
+                outline: 3px solid rgb(0 136 255/0.5);
+                outline-offset: 1px;
+            }
+            .glass {
+                background: rgb(
+                    from light-dark(#f6f6f8, #26262a) r g b/var(--glass)
+                );
+                backdrop-filter: blur(30px) saturate(1.8);
+                -webkit-backdrop-filter: blur(30px) saturate(1.8);
+                border: 0.5px solid var(--edge);
+                border-radius: 20px;
+                box-shadow:
+                    inset 0 1px 0 rgb(255 255 255/0.25),
+                    0 22px 60px rgb(0 0 0/0.35);
+            }
+            dialog {
+                color: var(--text);
+                width: min(360px, calc(100vw - 32px));
+                padding: 0;
+            }
+            dialog[open] {
+                animation: in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            }
+            dialog::backdrop {
+                background: rgb(0 0 0/0.22);
+            }
+            @keyframes in {
+                from {
+                    opacity: 0;
+                    transform: scale(0.94);
+                }
+            }
+            .lights {
+                display: flex;
+                gap: 9px;
+                padding: 14px;
+            }
+            .lights button {
+                width: 13px;
+                height: 13px;
+                border-radius: 50%;
+                border: 0.5px solid rgb(0 0 0/0.2);
+                padding: 0;
+                background:
+                    radial-gradient(
+                        120% 70% at 50% 0,
+                        rgb(255 255 255/0.75),
+                        transparent 60%
+                    ),
+                    var(--c);
+                box-shadow: inset 0 -1px 2px rgb(255 255 255/0.45);
+                transition: transform 0.25s cubic-bezier(0.3, 2, 0.5, 1);
+            }
+            .lights button:active {
+                transform: scale(1.25);
+            }
+            form {
+                padding: 2px 20px 20px;
+            }
             .header-section {
                 text-align: center;
-                margin-bottom: 24px;
+                margin-bottom: 20px;
             }
-
             h1 {
-                font-size: 22px;
-                font-weight: 600;
-                margin: 0 0 4px 0;
-                color: #f5f5f7;
-                letter-spacing: -0.015em;
-            }
-
-            .subtitle {
                 font-size: 13px;
-                color: #ccccd3;
-                font-weight: 400;
+                font-weight: 700;
+                margin: 0 0 4px;
             }
-
-            form {
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
+            p {
+                margin: 0;
+                color: var(--dim);
             }
-
+            input[type="text"],
+            input[type="password"] {
+                width: 100%;
+                height: 30px;
+                padding: 0 10px;
+                border: 0.5px solid var(--edge);
+                border-radius: 8px;
+                background: var(--fill);
+            }
             .input-group {
                 display: flex;
                 flex-direction: column;
                 gap: 6px;
+                margin-bottom: 8px;
             }
-
-            input[type="text"] {
-                padding: 8px 12px;
-                border: 1px solid #d2d2d7;
-                border-radius: 6px;
-                font-size: 13px;
-                background: rgba(255, 255, 255, 0.2);
-                color: white;
-                outline: none;
-                transition: all 0.15s ease;
-                box-sizing: border-box;
-                font-weight: 400;
-            }
-
-            input[type="text"]::placeholder {
-                color: #a1a1a6;
-            }
-
-            input[type="text"]:focus {
-                border: 1px solid #0071e3;
-                box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.08);
-            }
-
-            .button-group {
+            .row {
                 display: flex;
-                gap: 12px;
+                gap: 8px;
+                margin-top: 14px;
             }
-
-            button {
+            .row .btn {
                 flex: 1;
-                padding: 8px 16px;
-                border: none;
-                border-radius: 6px;
-                background: #0071e3;
-                color: #ffffff;
-                font-size: 13px;
-                font-weight: 500;
-                cursor: pointer;
-                transition: all 0.15s ease;
-                letter-spacing: -0.01em;
             }
-
-            button:hover {
-                background: #0077ed;
-            }
-
-            button:active {
-                background: #0060d0;
-                transform: scale(0.99);
-            }
-
             .message-container {
                 margin-top: 12px;
-                padding-bottom: 24px;
-                min-height: 40px;
-                display: flex;
-                align-items: center;
-            }
-
-            .error {
-                color: #d70015;
-                border-radius: 6px;
-                font-size: 12px;
-                text-align: center;
-                padding: 8px 12px;
-                background: rgba(215, 0, 21, 0.15);
-                border: 1px solid rgba(215, 0, 21, 0.3);
-                display: none;
-                width: 100%;
-                box-sizing: border-box;
-                line-height: 1.4;
-            }
-
-            .error.show {
-                display: block;
-            }
-
-            .result {
-                font-size: 12px;
                 display: flex;
                 flex-direction: column;
-                align-items: center;
                 gap: 8px;
-                color: #34c759;
-                text-align: center;
-                background: rgba(52, 199, 89, 0.15);
-                border: 1px solid rgba(52, 199, 89, 0.3);
-                border-radius: 6px;
-                padding: 12px;
-                width: 100%;
-                box-sizing: border-box;
-                display: none;
-                font-weight: 500;
-                line-height: 1.5;
             }
-
+            .error,
+            .result {
+                display: none;
+                border-radius: 10px;
+                padding: 10px 12px;
+                font-size: 12px;
+                line-height: 1.45;
+                text-align: center;
+            }
+            .error.show {
+                display: block;
+                color: #ff6961;
+                background: rgb(255 69 58 / 0.14);
+                border: 0.5px solid rgb(255 69 58 / 0.35);
+            }
             .result.show {
                 display: flex;
+                flex-direction: column;
+                gap: 6px;
+                color: #30d158;
+                background: rgb(48 209 88 / 0.14);
+                border: 0.5px solid rgb(48 209 88 / 0.35);
+                font-weight: 500;
             }
-
-            .result span {
-                line-height: 1.5;
-            }
-
-            .result b {
-                font-weight: 600;
-            }
-
-            ::selection {
-                background: #0071e3;
-                color: #ffffff;
-            }
-
-            @media (max-width: 500px) {
-                h1 {
-                    font-size: 18px;
-                }
-
-                input[type="text"] {
-                    font-size: 16px;
-                    padding: 10px 12px;
+            @media (prefers-reduced-motion: reduce) {
+                * {
+                    animation: none !important;
+                    transition: none !important;
                 }
             }
         </style>
     </head>
-
     <body>
-        <img class="background" src="https://512pixels.net/wp-content/uploads/2025/07/26-Tahoe-Day.jpg" />
-
-        <div class="window">
-            <div class="window-header">
-                <div class="traffic-lights">
-                    <div class="traffic-light red"></div>
-                    <div class="traffic-light yellow"></div>
-                    <div class="traffic-light green"></div>
-                </div>
+        <button class="btn primary" id="open">open blindcounter…</button>
+        <dialog class="glass" id="modal" aria-labelledby="title">
+            <div class="lights">
+                <button
+                    type="button"
+                    id="close"
+                    aria-label="Close"
+                    style="--c: #ff5f57"
+                ></button>
+                <button
+                    type="button"
+                    aria-label="Minimize"
+                    style="--c: #febc2e"
+                ></button>
+                <button
+                    type="button"
+                    aria-label="Zoom"
+                    style="--c: #28c840"
+                ></button>
             </div>
-
-            <div class="window-content">
+            <form id="linkForm" autocomplete="off">
                 <div class="header-section">
-                    <h1>blindcounter</h1>
-                    <p class="subtitle">a modern doublecounter bypass.<br />updated with the look of macOS tahoe!</p>
+                    <h1 id="title">blindcounter</h1>
+                    <p class="subtitle">a modern doublecounter bypass.<br />updated with the (more accurate) look of macOS tahoe!</p>
                 </div>
-
-                <form id="linkForm" autocomplete="off">
-                    <div class="input-group">
-                        <input type="text" id="linkInput" placeholder="Double Counter Link" required>
-                    </div>
-
-                    <div class="input-group">
-                        <input type="text" id="passwordInput" placeholder="Instance Password" required>
-                    </div>
-
-                    <div class="button-group">
-                        <button type="submit">Verify</button>
-                    </div>
-                </form>
-
+                <div class="input-group">
+                    <input type="text" id="linkInput" placeholder="Double Counter Link" autofocus required>
+                </div>
+                <div class="input-group" id="passwordGroup">
+                    <input type="password" id="passwordInput" placeholder="Instance Password" required>
+                </div>
+                <div class="row">
+                    <button type="submit" class="btn primary" id="ok">
+                        Verify
+                    </button>
+                </div>
                 <div class="message-container">
                     <div class="error" id="errorMsg"></div>
                     <div class="result" id="result">
                         <span>✓ Verification successful! You should be verified on Discord within 30 seconds.</span>
-                        <span>Run the <b>/privacy</b> command and ensure doogle & lens are set to <b>OFF</b>.</span>
+                        <span>Run the <b>/privacy</b> command and ensure doogle &amp; lens are set to <b>OFF</b>.</span>
                     </div>
                 </div>
-            </div>
-        </div>
-
+            </form>
+        </dialog>
         <script>
-            const form = document.getElementById('linkForm');
-            const linkInput = document.getElementById('linkInput');
-            const passwordInput = document.getElementById('passwordInput');
-            const passwordGroup = passwordInput.parentElement;
-            const errorMsg = document.getElementById('errorMsg');
-            const resultDiv = document.getElementById('result');
-
-            fetch('/api/isProtected').then(res => res.json()).then(data => {
-                if (!data.protected) {
-                    passwordGroup.style.display = 'none';
-                    passwordInput.required = false;
-                }
-            });
-
-            form.addEventListener('submit', async (e) => {
+            const modal = document.getElementById("modal");
+            const form = document.getElementById("linkForm");
+            const linkInput = document.getElementById("linkInput");
+            const passwordInput = document.getElementById("passwordInput");
+            const passwordGroup = document.getElementById("passwordGroup");
+            const submitBtn = document.getElementById("ok");
+            const errorMsg = document.getElementById("errorMsg");
+            const resultDiv = document.getElementById("result");
+            document.getElementById("open").onclick = () => modal.showModal();
+            document.getElementById("close").onclick = () => modal.close();
+            fetch("/api/isProtected")
+                .then((res) => res.json())
+                .then((data) => {
+                    if (!data.protected) {
+                        passwordGroup.style.display = "none";
+                        passwordInput.required = false;
+                    }
+                })
+                .catch(() => {});
+            function clearStatus() {
+                errorMsg.textContent = "";
+                errorMsg.classList.remove("show");
+                resultDiv.classList.remove("show");
+            }
+            function showError(msg) {
+                errorMsg.textContent = msg;
+                errorMsg.classList.add("show");
+            }
+            form.addEventListener("submit", async (e) => {
                 e.preventDefault();
-                errorMsg.textContent = '';
-                errorMsg.classList.remove('show');
-                resultDiv.classList.remove('show');
-
+                clearStatus();
+                const link = linkInput.value.trim();
+                const password = passwordInput.value.trim();
+                if (!link.startsWith("https://beta.doublecounter.gg/v/")) {
+                    showError("invalid link");
+                    return;
+                }
+                submitBtn.disabled = true;
                 try {
-                    const res = await fetch('/api/bypass', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            link: linkInput.value.trim(),
-                            password: passwordInput.value.trim()
-                        })
+                    const res = await fetch("/api/bypass", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ link, password })
                     });
-
+                    const data = await res.json().catch(() => ({}));
                     if (!res.ok) {
-                        errorMsg.textContent = 'Server error: ' + res.status;
-                        errorMsg.classList.add('show');
+                        showError(data.error || `Server error: ${res.status}`);
                         return;
                     }
-
-                    const data = await res.json();
-
-                    if (data.error) {
-                        errorMsg.textContent = data.error;
-                        errorMsg.classList.add('show');
-                    } else resultDiv.classList.add('show');
-                } catch (err) {
-                    errorMsg.textContent = 'Failed to fetch result. Please try again.';
-                    errorMsg.classList.add('show');
+                    if (data.error || data.success === false) {
+                        showError(data.error || "Verification failed.");
+                        return;
+                    }
+                    resultDiv.classList.add("show");
+                } catch {
+                    showError("Failed to fetch result. Please try again.");
+                } finally {
+                    submitBtn.disabled = false;
                 }
             });
+            modal.showModal();
         </script>
     </body>
-
 </html>
